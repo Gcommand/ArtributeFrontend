@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  :root {
+    --background: 60 56% 91%; /* #F5F5DC Light Beige */
+    --foreground: 20 10% 20%; /* #3D3A3A Dark Gray for text */
+
+    --card: 60 50% 95%; /* #F7F6F0 Slightly Lighter Beige for cards */
+    --card-foreground: 20 10% 20%;
+
+    --popover: 60 50% 95%;
+    --popover-foreground: 20 10% 20%;
+
+    --primary: 122 44% 38%; /* #388E3C Earthy Green */
+    --primary-foreground: 55 100% 97%; /* #FCFCED Light Yellowish for text on primary */
+
+    --secondary: 122 30% 82%; /* #C9E2CA Lighter, less saturated green */
+    --secondary-foreground: 122 44% 28%; /* #2A652C Darker green for text on secondary */
+
+    --muted: 60 30% 88%; /* #EFECE3 Lighter beige */
+    --muted-foreground: 60 10% 45%; /* #8C8981 Darker muted text */
+
+    --accent: 16 79% 62%; /* #E97451 Burnt Sienna */
+    --accent-foreground: 0 0% 100%; /* #FFFFFF White text on accent */
+
+    --destructive: 0 72% 51%; /* #D92B2B Brighter Red */
+    --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+
+    --border: 60 30% 80%; /* #DDDBCF Slightly darker beige/gray for borders */
+    --input: 60 40% 93%; /* #F3F1E9 Input background */
+    --ring: 122 44% 48%; /* #4CAF50 Slightly Lighter Primary for rings */
+
+    --chart-1: 122 44% 38%; /* Earthy Green */
+    --chart-2: 16 79% 62%; /* Burnt Sienna */
+    --chart-3: 35 73% 60%; /* #E6A14A Golden Yellow */
+    --chart-4: 200 50% 55%; /* #5DA3C2 Muted Blue */
+    --chart-5: 280 40% 65%; /* #A98CCC Muted Purple */
+
+    --radius: 0.5rem;
+
+    /* Sidebar specific theme variables */
+    --sidebar-background: 60 45% 93%; /* #F4F2EB Slightly off-white beige for sidebar */
+    --sidebar-foreground: 20 10% 25%; /* #4A4747 Darker gray for sidebar text */
+    --sidebar-primary: 122 44% 38%; /* #388E3C Earthy Green for active/primary items */
+    --sidebar-primary-foreground: 55 100% 97%; /* #FCFCED Light text on sidebar primary */
+    --sidebar-accent: 122 30% 85%; /* #D3E7D4 Lighter green for hover/accent items */
+    --sidebar-accent-foreground: 122 44% 28%; /* #2A652C Darker green text on sidebar accent */
+    --sidebar-border: 60 30% 80%; /* #DDDBCF Sidebar border color */
+    --sidebar-ring: 122 44% 48%; /* #4CAF50 Ring color for focus states in sidebar */
+  }
+
+  .dark {
+    --background: 20 10% 12%; /* #262424 Dark Gray */
+    --foreground: 60 50% 90%; /* #EAE9E1 Light Beige for text */
+
+    --card: 20 10% 15%; /* #2E2B2B Darker Gray for cards */
+    --card-foreground: 60 50% 90%;
+
+    --popover: 20 10% 15%;
+    --popover-foreground: 60 50% 90%;
+
+    --primary: 122 40% 48%; /* #4CAF50 Lighter Earthy Green */
+    --primary-foreground: 20 10% 98%; /* #FBFAGA Very light text on primary */
+
+    --secondary: 122 30% 30%; /* #3D5A3D Darker, less saturated green */
+    --secondary-foreground: 60 40% 85%; /* #E0DED3 Light text on secondary */
+
+    --muted: 20 10% 20%; /* #3D3A3A Dark muted */
+    --muted-foreground: 60 20% 65%; /* #B8B5AD Lighter muted text */
+
+    --accent: 16 70% 70%; /* #F08F71 Lighter Burnt Sienna */
+    --accent-foreground: 0 0% 10%; /* #1A1A1A Dark text on accent */
+
+    --destructive: 0 60% 55%; /* #E04C4C */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 20 10% 25%; /* #4A4747 */
+    --input: 20 10% 18%; /* #363333 Input background */
+    --ring: 122 40% 58%; /* #66BB6A */
+
+    --chart-1: 122 40% 48%;
+    --chart-2: 16 70% 70%;
+    --chart-3: 35 65% 70%;
+    --chart-4: 200 45% 65%;
+    --chart-5: 280 35% 75%;
+
+    /* Dark Sidebar specific theme variables */
+    --sidebar-background: 20 10% 10%; /* #1C1A1A Very dark gray for sidebar */
+    --sidebar-foreground: 60 40% 80%; /* #D6D4CC Light gray for sidebar text */
+    --sidebar-primary: 122 40% 48%; /* #4CAF50 Lighter Earthy Green for active/primary */
+    --sidebar-primary-foreground: 20 10% 98%; /* #FBFAGA Very light text on sidebar primary */
+    --sidebar-accent: 122 30% 25%; /* #324A32 Darker green for hover/accent */
+    --sidebar-accent-foreground: 60 40% 85%; /* #E0DED3 Light text on sidebar accent */
+    --sidebar-border: 20 10% 25%; /* #4A4747 Sidebar border */
+    --sidebar-ring: 122 40% 58%; /* #66BB6A Ring color */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
