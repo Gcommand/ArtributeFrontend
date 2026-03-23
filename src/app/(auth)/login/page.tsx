@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { OtpLoginForm } from '@/components/auth/otp-login-form';
 import type { Metadata } from 'next';
 
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <OtpLoginForm />;
+  return (
+    <Suspense fallback={<div className="space-y-6 animate-pulse"><div className="h-10 bg-muted rounded" /><div className="h-10 bg-muted rounded" /></div>}>
+      <OtpLoginForm />
+    </Suspense>
+  );
 }

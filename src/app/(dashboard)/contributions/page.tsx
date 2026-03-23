@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { DollarSign, CalendarDays, CheckCircle2, AlertTriangle, Zap } from "lucide-react";
+import { DollarSign, CalendarDays, CheckCircle2, AlertTriangle, Zap, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from "@/context/auth-context";
@@ -81,6 +81,7 @@ export default function ContributionsPage() {
                     <TableHead className="w-[120px]"><CheckCircle2 className="inline-block mr-2 h-4 w-4 text-muted-foreground" />Status</TableHead>
                     <TableHead><Zap className="inline-block mr-2 h-4 w-4 text-muted-foreground" />Social Impact</TableHead>
                     <TableHead className="w-[150px]">Notes</TableHead>
+                    <TableHead className="w-[100px]">Impact</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -98,6 +99,16 @@ export default function ContributionsPage() {
                       <TableCell className="text-sm">{contribution.impactAchieved}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {contribution.paymentGateway && `Via ${contribution.paymentGateway}`}
+                      </TableCell>
+                      <TableCell>
+                        <Link
+                          href="/impact-reports"
+                          className="inline-flex text-primary hover:underline"
+                          aria-label="View impact reports"
+                          title="View impact reports"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Link>
                       </TableCell>
                     </TableRow>
                   ))}

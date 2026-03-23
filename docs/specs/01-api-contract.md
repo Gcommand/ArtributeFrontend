@@ -382,6 +382,73 @@ interface StatCard {
 
 ---
 
+### Budget & Expenditure
+
+#### `GET /projects/{projectId}/budget`
+
+Response `200`:
+```typescript
+{
+  projectId: string;
+  categories: BudgetCategoryRow[];
+  totalPlanned: number;
+  totalSpent: number;
+  currency: string;
+}
+
+interface BudgetCategoryRow {
+  category: string;        // Predefined category (e.g. "Personnel")
+  name: string | null;     // User-defined item name (e.g. "Project Manager Salary")
+  plannedAmount: number;
+  actualSpent: number;     // Sum of APPROVED expenditures matching this item
+  currency: string;
+  remainingAmount: number; // Computed: planned - actual
+  percentUsed: number;     // Computed: (actual / planned) * 100
+}
+```
+
+#### `PUT /projects/{projectId}/budget`
+
+Request body (array):
+```typescript
+[
+  {
+    category: string;      // One of 13 predefined categories
+    name?: string;         // User-defined item name
+    plannedAmount: number;
+    currency: string;      // Default "HKD"
+    description?: string;
+  }
+]
+```
+
+Replaces all budget items for the project.
+
+#### `GET /projects/{projectId}/expenditures`
+
+Response `200`: Array of `ProjectExpenditure`.
+
+#### `POST /projects/{projectId}/expenditures`
+
+Request body:
+```typescript
+{
+  category: string;    // Must match "Category – Name" of an existing budget item
+  amount: number;
+  currency: string;
+  date: string;        // ISO date "YYYY-MM-DD"
+  description?: string;
+  receiptUrl?: string;
+}
+```
+
+Returns `201` on success. Returns `400` if `category` doesn't match any budget item.
+
+#### `POST /projects/{projectId}/expenditures/{id}/approve` (Admin only)
+#### `POST /projects/{projectId}/expenditures/{id}/reject` (Admin only)
+
+---
+
 ## Type Constants
 
 ```typescript

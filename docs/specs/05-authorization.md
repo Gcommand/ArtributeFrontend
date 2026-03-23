@@ -25,7 +25,11 @@ Admin has full access to every endpoint. The matrix below omits Admin for brevit
 | `/api/v1/projects`             | GET    | yes    | yes                 | yes                       |
 | `/api/v1/projects/:id`         | GET    | yes    | yes                 | yes                       |
 | `/api/v1/projects`             | POST   | no     | no                  | yes                       |
-| `/api/v1/projects/:id`         | PUT    | no     | no                  | yes (own only)            |
+| `/api/v1/projects/:id`         | PUT    | no     | no                  | yes (own only); Admin: any project |
+| `/api/v1/projects/:id/budget`  | GET    | yes    | yes                 | yes                       |
+| `/api/v1/projects/:id/budget`  | PUT    | no     | no                  | yes (own); Admin: any     |
+| `/api/v1/projects/:id/expenditures` | GET | yes  | yes                 | yes                       |
+| `/api/v1/projects/:id/expenditures` | POST | no  | no                  | yes (own); Admin: any     |
 | `/api/v1/contributions`        | GET    | no     | yes                 | no                        |
 | `/api/v1/contributions`        | POST   | no     | yes                 | no                        |
 | `/api/v1/impact-reports`       | GET    | yes    | yes                 | yes                       |
@@ -59,7 +63,21 @@ Already present — confirmed on `SecurityConfig.java`. This enables `@PreAuthor
 | `UserController.getCurrentUser`    | `getCurrentUser`  | `@PreAuthorize("isAuthenticated()")`                                |
 | `UserController.updateCurrentUser` | `updateCurrentUser`| `@PreAuthorize("isAuthenticated()")`                               |
 
-### 3. Role-Field Protection
+### 3. Admin Project Edit Override
+
+`ProjectService.updateProject()` checks if the caller is Admin before enforcing the ownership check:
+
+```java
+User user = userRepo.findById(userId)...;
+boolean isAdmin = user.getRole() == UserRole.ADMIN;
+if (!isAdmin && !project.getOrganization().getId().equals(userId)) {
+    throw new AccessDeniedException("You can only edit your own projects");
+}
+```
+
+This allows Admin to change project status (e.g. approve "Proposal Submitted" → "Funding Active"), edit details, and manage any project. Charity users can only edit their own projects.
+
+### 4. Role-Field Protection
 
 The `UserMapper.updateEntity` method must **never** update `user.setRole()`. The current implementation correctly ignores the `role` field in `UpdateProfileRequest` — no code path sets it.
 

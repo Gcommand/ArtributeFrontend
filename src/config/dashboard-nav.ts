@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LayoutDashboard, UserCircle, ListChecks, BarChart3, Briefcase, FileText, Palette, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, UserCircle, ListChecks, BarChart3, Briefcase, FileText, Palette, TrendingUp, Shield, Banknote } from 'lucide-react';
 
 // Define user roles for clarity, though we'll use strings directly for now
 export type UserRole = "Artist" | "Individual/Business" | "Charity/Social Enterprise" | "Admin"; // Added Admin for future
@@ -54,6 +54,18 @@ export const dashboardNavItems: NavItem[] = [
     title: 'Sales Dashboard',
     href: '/sales',
     icon: TrendingUp,
+    roles: ["Admin"],
+  },
+  {
+    title: 'User Management',
+    href: '/admin/users',
+    icon: Shield,
+    roles: ["Admin"],
+  },
+  {
+    title: 'Fund Distribution',
+    href: '/admin/distributions',
+    icon: Banknote,
     roles: ["Admin"],
   },
 ];

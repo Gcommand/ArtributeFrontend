@@ -4,9 +4,42 @@ export interface KPI {
   name: string;
   target: number;
   achieved: number;
-  unit: string; // e.g., "%", "people", "USD"
+  unit: string;
   description?: string;
-  previousValue?: number; // For showing trends
+  previousValue?: number;
+  kirkpatrickLevel?: number;
+  measurementMethod?: string;
+  dataSource?: string;
+  collectionDate?: string;
+}
+
+export interface KirkpatrickScorecard {
+  reportId: string;
+  level1Score: number | null;
+  level2Score: number | null;
+  level3Score: number | null;
+  level4Score: number | null;
+  overallScore: number | null;
+  evaluationMaturity: 'BASIC' | 'INTERMEDIATE' | 'ADVANCED' | 'COMPREHENSIVE';
+  notes: string | null;
+  computedAt: string;
+}
+
+export interface EvaluationFrameworkIndicator {
+  id?: string;
+  level: number;
+  indicatorName: string;
+  targetValue: number | null;
+  unit: string;
+  measurementMethod: string;
+  dataSource: string;
+  collectionFrequency: string;
+  baselineValue: number | null;
+}
+
+export interface EvaluationFramework {
+  projectId: string;
+  indicators: EvaluationFrameworkIndicator[];
 }
 
 export interface SROI {
@@ -57,6 +90,7 @@ export interface ProjectContext {
 export interface DetailedImpactReport {
   id: string; // Matches the ID from the listing page
   title: string;
+  status?: string;
   reportPeriod: string; // e.g., "Q1 2024", "January - March 2024"
   publicationDate: string;
   projectIds: string[]; // IDs of projects covered by this report
@@ -87,6 +121,7 @@ export interface DetailedImpactReport {
 export interface ImpactReportSummary {
   id: string;
   title: string;
+  status?: string;
   date: string; // Publication date
   summary: string; // Short summary for the card
   imageUrl: string;

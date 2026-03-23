@@ -28,8 +28,12 @@ import {
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import Link from 'next/link';
-import { useImpactReport } from '@/hooks/use-api';
+import { useImpactReport, usePublishImpactReport, useKirkpatrickScorecard } from '@/hooks/use-api';
+import { useAuth } from '@/context/auth-context';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts';
 
 function ReportSkeleton() {
   return (
@@ -62,10 +66,28 @@ function ReportSkeleton() {
   );
 }
 
+const KIRKPATRICK_LABELS: Record<number, { name: string; color: string }> = {
+  1: { name: "Reaction", color: "bg-blue-500" },
+  2: { name: "Learning", color: "bg-emerald-500" },
+  3: { name: "Behavior", color: "bg-amber-500" },
+  4: { name: "Results", color: "bg-purple-500" },
+};
+
+const MATURITY_STYLES: Record<string, { label: string; variant: "secondary" | "default" | "outline" | "destructive"; className: string }> = {
+  BASIC: { label: "Basic", variant: "secondary", className: "" },
+  INTERMEDIATE: { label: "Intermediate", variant: "outline", className: "border-blue-500 text-blue-600" },
+  ADVANCED: { label: "Advanced", variant: "outline", className: "border-amber-500 text-amber-600" },
+  COMPREHENSIVE: { label: "Comprehensive", variant: "default", className: "bg-green-600 text-white" },
+};
+
 export default function DetailedImpactReportPage() {
   const params = useParams();
   const reportId = params.reportId as string;
   const { data: report, isLoading, error } = useImpactReport(reportId);
+  const { data: scorecard } = useKirkpatrickScorecard(reportId);
+  const { user } = useAuth();
+  const publishReport = usePublishImpactReport();
+  const [activeLevel, setActiveLevel] = useState<number>(0);
 
   if (isLoading) {
     return <ReportSkeleton />;
@@ -89,8 +111,36 @@ export default function DetailedImpactReportPage() {
   const platformOperationalCosts = report.fundDistribution.totalRaised * (report.fundDistribution.platformOperationsPercentage / 100);
   const totalAccountedFor = report.fundDistribution.distributedToProjects + platformOperationalCosts;
 
+  const isAdmin = user?.role === "Admin";
+  const canPublish = isAdmin && report.status === "SUBMITTED";
+
+  async function handlePublish() {
+    await publishReport.mutateAsync(reportId);
+  }
+
   return (
     <div className="space-y-8">
+      {report.status && report.status !== "PUBLISHED" && (
+        <div className={`flex items-center justify-between p-4 rounded-lg border ${
+          report.status === "DRAFT" ? "bg-muted border-muted-foreground/20" : "bg-amber-50 dark:bg-amber-950 border-amber-300 dark:border-amber-700"
+        }`}>
+          <div className="flex items-center gap-2">
+            <Badge variant={report.status === "DRAFT" ? "secondary" : "outline"}
+              className={report.status === "SUBMITTED" ? "border-amber-500 text-amber-600" : ""}>
+              {report.status}
+            </Badge>
+            <span className="text-sm text-muted-foreground">
+              {report.status === "DRAFT" ? "This report is a draft and not yet submitted." : "This report is awaiting admin review."}
+            </span>
+          </div>
+          {canPublish && (
+            <Button onClick={handlePublish} disabled={publishReport.isPending} size="sm">
+              <CheckCircle2 className="mr-2 h-4 w-4" /> Publish Report
+            </Button>
+          )}
+        </div>
+      )}
+
       <Card className="shadow-xl overflow-hidden">
         <CardHeader className="bg-gradient-to-r from-primary/80 via-primary to-accent/80 text-primary-foreground p-8">
           <div className="flex flex-col md:flex-row justify-between items-start gap-4">
@@ -141,18 +191,93 @@ export default function DetailedImpactReportPage() {
         </CardContent>
       </Card>
       
+      {scorecard && (
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Target className="text-primary h-6 w-6" /> Kirkpatrick Impact Assessment
+              </CardTitle>
+              <Badge variant={MATURITY_STYLES[scorecard.evaluationMaturity]?.variant ?? "secondary"}
+                className={MATURITY_STYLES[scorecard.evaluationMaturity]?.className ?? ""}>
+                {MATURITY_STYLES[scorecard.evaluationMaturity]?.label ?? scorecard.evaluationMaturity}
+              </Badge>
+            </div>
+            <CardDescription>Four-level evaluation framework measuring impact depth from reaction to results.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="w-full h-[280px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart data={[
+                    { level: "L1: Reaction", score: scorecard.level1Score ?? 0, fullMark: 100 },
+                    { level: "L2: Learning", score: scorecard.level2Score ?? 0, fullMark: 100 },
+                    { level: "L3: Behavior", score: scorecard.level3Score ?? 0, fullMark: 100 },
+                    { level: "L4: Results", score: scorecard.level4Score ?? 0, fullMark: 100 },
+                  ]}>
+                    <PolarGrid />
+                    <PolarAngleAxis dataKey="level" tick={{ fontSize: 12 }} />
+                    <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fontSize: 10 }} />
+                    <Radar name="Score" dataKey="score" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.3} />
+                    <Tooltip />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-3">
+                {([
+                  { level: 1, label: "Reaction", score: scorecard.level1Score },
+                  { level: 2, label: "Learning", score: scorecard.level2Score },
+                  { level: 3, label: "Behavior", score: scorecard.level3Score },
+                  { level: 4, label: "Results", score: scorecard.level4Score },
+                ] as const).map(({ level, label, score }) => (
+                  <div key={level} className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="font-medium">Level {level} — {label}</span>
+                      <span className="text-muted-foreground">{score !== null ? `${score}/100` : "N/A"}</span>
+                    </div>
+                    <Progress value={score ?? 0} className="h-2" />
+                  </div>
+                ))}
+                <Separator />
+                <div className="flex justify-between items-center pt-1">
+                  <span className="font-semibold">Overall Score</span>
+                  <span className="text-2xl font-bold text-primary">
+                    {scorecard.overallScore !== null ? scorecard.overallScore.toFixed(1) : "N/A"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <KpiPerformanceChart kpis={report.kpis} title="Key Performance Indicators (KPIs)" description="Tracking progress towards our goals." />
-      
+
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Target className="text-primary h-6 w-6"/>KPI Details</CardTitle>
-          <CardDescription>Individual performance of each Key Performance Indicator against its target.</CardDescription>
+          <CardTitle className="flex items-center gap-2"><Target className="text-primary h-6 w-6"/>KPI Details by Kirkpatrick Level</CardTitle>
+          <CardDescription>Individual performance of each KPI grouped by evaluation depth.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {report.kpis.map(kpi => (
+          <div className="flex flex-wrap gap-2 mb-4">
+            <Button variant={activeLevel === 0 ? "default" : "outline"} size="sm" onClick={() => setActiveLevel(0)}>All</Button>
+            {[1, 2, 3, 4].map(lvl => (
+              <Button key={lvl} variant={activeLevel === lvl ? "default" : "outline"} size="sm" onClick={() => setActiveLevel(lvl)}>
+                L{lvl}: {KIRKPATRICK_LABELS[lvl].name}
+              </Button>
+            ))}
+          </div>
+          {report.kpis
+            .filter(kpi => activeLevel === 0 || (kpi.kirkpatrickLevel ?? 4) === activeLevel)
+            .map(kpi => (
             <Card key={kpi.id} className="p-4 bg-muted/30">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
-                <h4 className="text-lg font-semibold text-foreground">{kpi.name}</h4>
+                <div className="flex items-center gap-2">
+                  <h4 className="text-lg font-semibold text-foreground">{kpi.name}</h4>
+                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-white ${KIRKPATRICK_LABELS[kpi.kirkpatrickLevel ?? 4]?.color ?? "bg-gray-500"}`}>
+                    L{kpi.kirkpatrickLevel ?? 4}
+                  </span>
+                </div>
                 <Badge variant={kpi.achieved >= kpi.target ? "default" : "secondary"} className={kpi.achieved >= kpi.target ? "bg-green-600/80 text-white" : "bg-orange-400/80 text-white"}>
                   {kpi.target > 0 ? ((kpi.achieved / kpi.target) * 100).toFixed(0) : 'N/A'}% of Target
                 </Badge>
@@ -165,6 +290,9 @@ export default function DetailedImpactReportPage() {
                 </div>
                 <Progress value={kpi.target > 0 ? (kpi.achieved / kpi.target) * 100 : 0} className="h-3" />
               </div>
+              {kpi.measurementMethod && (
+                <p className="text-xs text-muted-foreground">Method: {kpi.measurementMethod}{kpi.dataSource ? ` | Source: ${kpi.dataSource}` : ""}</p>
+              )}
               {kpi.previousValue !== undefined && (
                 <p className="text-xs text-green-600 dark:text-green-400 flex items-center">
                   <TrendingUp className="h-3 w-3 mr-1" />
@@ -173,6 +301,9 @@ export default function DetailedImpactReportPage() {
               )}
             </Card>
           ))}
+          {report.kpis.filter(kpi => activeLevel === 0 || (kpi.kirkpatrickLevel ?? 4) === activeLevel).length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">No KPIs reported at this level.</p>
+          )}
         </CardContent>
       </Card>
 

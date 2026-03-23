@@ -349,3 +349,58 @@ return <ActualContent data={data} />;
 ```
 
 Skeleton components use the existing `<Skeleton />` from `src/components/ui/skeleton.tsx`.
+
+---
+
+## Budget & Expenditure Hooks
+
+### `useProjectBudget(projectId: string)`
+Returns `BudgetVsActual` with categories, computed totals, and per-item `percentUsed`/`remainingAmount`.
+
+### `useSetProjectBudget()`
+Mutation: `{ projectId, items: BudgetItemPayload[] }` → `PUT /projects/{projectId}/budget`. Invalidates `projectBudget` cache.
+
+### `useProjectExpenditures(projectId: string)`
+Returns array of `Expenditure` records.
+
+### `useLogExpenditure()`
+Mutation: `{ projectId, data }` → `POST /projects/{projectId}/expenditures`. Invalidates both `projectExpenditures` and `projectBudget` caches.
+
+### `useApproveExpenditure()` / `useRejectExpenditure()`
+Mutations for admin approval/rejection. Invalidate both caches.
+
+### Types
+
+```typescript
+interface BudgetCategoryRow {
+  category: string;
+  name: string | null;
+  plannedAmount: number;
+  actualSpent: number;
+  currency: string;
+  remainingAmount: number;
+  percentUsed: number;
+}
+
+interface BudgetVsActual {
+  projectId: string;
+  categories: BudgetCategoryRow[];
+  totalPlanned: number;
+  totalSpent: number;
+  currency: string;
+}
+
+interface BudgetItemPayload {
+  category: string;
+  name?: string;
+  plannedAmount: number;
+  currency: string;
+  description?: string;
+}
+```
+
+### Project Detail Page — Budget Tab
+
+The "Set Budget" dialog uses predefined categories (`BUDGET_CATEGORIES` constant — 13 standard NGO categories) as a `<Select>` dropdown plus a free-text "Item Name" field.
+
+The "Log Expenditure" dialog uses a `<Select>` dropdown populated from existing budget items (showing `"Category – Name"`), with remaining budget shown per item. Currency is auto-set from the selected budget item.

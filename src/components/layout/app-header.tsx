@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Palette, Bell, UserCircle, LogOut, Settings, LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,8 @@ import { useAuth } from '@/context/auth-context';
 export function AppHeader() {
   const { isMobile } = useSidebar();
   const { user, logout } = useAuth();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
@@ -63,7 +66,7 @@ export function AppHeader() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>
-              {user ? (
+              {mounted && user ? (
                 <div>
                   <p>{user.name}</p>
                   <p className="text-xs font-normal text-muted-foreground">{user.email}</p>

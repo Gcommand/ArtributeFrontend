@@ -15,11 +15,19 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <Palette className="h-10 w-10" />
             <h1 className="text-3xl font-bold">Artribute Member Hub</h1>
           </Link>
-          <p className="text-muted-foreground">Welcome back! Please log in to your account.</p>
+          <p className="text-muted-foreground text-center">
+            The member platform for artists, businesses, and charities collaborating through art.
+          </p>
         </div>
         <div className="rounded-lg border bg-card p-6 shadow-lg sm:p-8">
           {children}
         </div>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Learn more about Artribute at{' '}
+          <a href="https://artribute.org" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+            artribute.org
+          </a>
+        </p>
       </div>
     </div>
   );

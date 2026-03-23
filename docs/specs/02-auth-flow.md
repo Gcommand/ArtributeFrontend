@@ -167,3 +167,9 @@ This double-layer protection (middleware + client) handles both:
 ```
 
 Wrapped in a single `"use client"` `<Providers>` component to keep `layout.tsx` clean.
+
+---
+
+## Hydration Safety
+
+`useAuth()` returns `null` during SSR. Any component that conditionally renders based on auth state (e.g. `user?.role`) must use a `mounted` guard to prevent React hydration mismatches. See [hydration-fixes.md](../../ArtributeBackend/docs/specs/hydration-fixes.md) for the full pattern and affected files.

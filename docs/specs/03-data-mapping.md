@@ -125,6 +125,21 @@ Backend may return `null` for optional fields. Frontend should:
 - Hide UI sections when data is null (e.g. don't render SROI card if `sroi` is null)
 - Use optional chaining `?.` for nested nullable objects
 
+## Budget Category Mapping
+
+Budget categories are a fixed set of 13 predefined values (defined as `BUDGET_CATEGORIES` constant on the frontend). They are stored as plain strings in the database — no enum mapping needed.
+
+| Backend Field | Frontend Field | Notes |
+|--------------|---------------|-------|
+| `category` | `category` | One of 13 predefined categories |
+| `name` | `name` | User-defined item name, nullable |
+| `planned` (V10) → `plannedAmount` (V16) | `plannedAmount` | Renamed in DTO for consistency |
+| `actualSpent` | `actualSpent` | Computed server-side |
+| `remainingAmount` | `remainingAmount` | Computed: `planned - actual` |
+| `percentUsed` | `percentUsed` | Computed: `(actual / planned) * 100` |
+
+Expenditure `category` field stores the composite key `"Category – Name"` (e.g. `"Personnel – Project Manager Salary"`). The en-dash `–` is used as the separator.
+
 ## Type Re-exports
 
 The frontend `src/types/impact.ts` interfaces (`KPI`, `SROI`, `FinancialSummaryItem`, etc.) closely match the backend DTOs. The React Query hooks should map backend DTOs into these existing frontend types so that components don't need changes to their rendering logic. Mapping happens in the hook layer, not in components.

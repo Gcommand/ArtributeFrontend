@@ -171,10 +171,10 @@ export default function ProjectsPage() {
                         </Link>
                       </Button>
                     )}
-                    {userRole === "Charity/Social Enterprise" && (
+                    {(userRole === "Charity/Social Enterprise" || userRole === "Admin") && (
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/projects/${project.id}/edit`}>
-                          <Edit3 className="mr-2 h-4 w-4" /> Manage Project
+                          <Edit3 className="mr-2 h-4 w-4" /> {userRole === "Admin" ? "Review / Edit" : "Manage Project"}
                         </Link>
                       </Button>
                     )}

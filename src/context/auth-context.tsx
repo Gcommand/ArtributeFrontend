@@ -21,6 +21,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  onboardingComplete: boolean;
 }
 
 interface BackendUserSummary {
@@ -28,6 +29,7 @@ interface BackendUserSummary {
   name: string;
   email: string;
   role: string;
+  onboardingComplete?: boolean;
 }
 
 interface AuthContextValue {
@@ -36,6 +38,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (token: string, backendUser: BackendUserSummary) => void;
+  updateUser: (updates: Partial<AuthUser>) => void;
   logout: () => void;
 }
 
@@ -70,15 +73,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name: backendUser.name,
         email: backendUser.email,
         role: toFrontendRole(backendUser.role),
+        onboardingComplete: backendUser.onboardingComplete ?? true,
       };
 
       localStorage.setItem(AUTH_TOKEN_KEY, jwt);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(authUser));
       document.cookie = `auth_token=1; path=/; max-age=86400; SameSite=Lax`;
       document.cookie = `auth_role=${backendUser.role}; path=/; max-age=86400; SameSite=Lax`;
+      document.cookie = `onboarding_complete=${authUser.onboardingComplete}; path=/; max-age=86400; SameSite=Lax`;
 
       setToken(jwt);
       setUser(authUser);
+    },
+    []
+  );
+
+  const updateUser = useCallback(
+    (updates: Partial<AuthUser>) => {
+      setUser((prev) => {
+        if (!prev) return prev;
+        const updated = { ...prev, ...updates };
+        localStorage.setItem(AUTH_USER_KEY, JSON.stringify(updated));
+        if (updates.role) {
+          const backendRole = updates.role === "Artist" ? "ARTIST"
+            : updates.role === "Individual/Business" ? "INDIVIDUAL_BUSINESS"
+            : updates.role === "Charity/Social Enterprise" ? "CHARITY_SOCIAL_ENTERPRISE"
+            : "ADMIN";
+          document.cookie = `auth_role=${backendRole}; path=/; max-age=86400; SameSite=Lax`;
+        }
+        if (updates.onboardingComplete !== undefined) {
+          document.cookie = `onboarding_complete=${updates.onboardingComplete}; path=/; max-age=86400; SameSite=Lax`;
+        }
+        return updated;
+      });
     },
     []
   );
@@ -102,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         isLoading,
         login,
+        updateUser,
         logout,
       }}
     >

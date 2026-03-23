@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -22,8 +23,10 @@ export function SidebarNav() {
   const pathname = usePathname();
   const { open, setOpen, isMobile, state, toggleSidebar } = useSidebar();
   const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  const currentRole = user?.role;
+  const currentRole = mounted ? user?.role : undefined;
 
   const visibleNavItems = dashboardNavItems.filter(item => {
     if (!item.roles || item.roles.length === 0) {

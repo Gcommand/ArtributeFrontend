@@ -8,11 +8,16 @@ const PROTECTED_PATHS = [
   "/impact-reports",
   "/artworks",
   "/sales",
+  "/admin",
+  "/onboard",
 ];
 
 const ROLE_RESTRICTED_ROUTES: Record<string, string[]> = {
   "/contributions": ["INDIVIDUAL_BUSINESS", "ADMIN"],
   "/sales": ["ADMIN"],
+  "/impact-reports/new": ["CHARITY_SOCIAL_ENTERPRISE", "ADMIN"],
+  "/projects/submit": ["CHARITY_SOCIAL_ENTERPRISE", "ADMIN"],
+  "/admin": ["ADMIN"],
 };
 
 export function middleware(request: NextRequest) {
@@ -30,6 +35,14 @@ export function middleware(request: NextRequest) {
   }
 
   if (isProtected && hasToken) {
+    const onboardingComplete = request.cookies.get("onboarding_complete")?.value;
+    if (onboardingComplete === "false" && pathname !== "/onboard") {
+      return NextResponse.redirect(new URL("/onboard", request.url));
+    }
+    if (onboardingComplete !== "false" && pathname === "/onboard") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+
     const role = request.cookies.get("auth_role")?.value;
     for (const [route, allowedRoles] of Object.entries(ROLE_RESTRICTED_ROUTES)) {
       if (pathname === route || pathname.startsWith(`${route}/`)) {
@@ -56,6 +69,8 @@ export const config = {
     "/impact-reports/:path*",
     "/artworks/:path*",
     "/sales/:path*",
+    "/admin/:path*",
+    "/onboard/:path*",
     "/login",
   ],
 };

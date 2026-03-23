@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +32,7 @@ export function OtpLoginForm() {
   const [otpSent, setOtpSent] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useAuth();
   const sendOtpMutation = useSendOtp();
   const verifyOtpMutation = useVerifyOtp();
@@ -77,7 +78,17 @@ export function OtpLoginForm() {
         title: "Login Successful",
         description: "Welcome to Artribute Member Hub!",
       });
-      router.push("/dashboard");
+      const onboarded = result.user.onboardingComplete !== false;
+      if (!onboarded) {
+        router.push("/onboard");
+      } else {
+        const redirect = searchParams.get("redirect");
+        const safeRedirect =
+          redirect && redirect.startsWith("/") && !redirect.startsWith("//") && redirect !== "/login"
+            ? redirect
+            : "/dashboard";
+        router.push(safeRedirect);
+      }
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Invalid OTP";
       toast({
